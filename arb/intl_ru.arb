@@ -1040,5 +1040,13 @@
   "subscriptionUpdated": "Подписка обновлена",
   "pullToTestDelay": "Потяните, чтобы проверить задержку",
   "releaseToTestDelay": "Отпустите, чтобы проверить задержку",
-  "fullSettingsUnlocked": "Полные настройки открыты до перезапуска приложения"
+  "fullSettingsUnlocked": "Полные настройки открыты до перезапуска приложения",
+  "subscriptionHeadersTitle": "Подмена заголовков / HWID",
+  "deviceDefaultHeaders": "Дефолтные заголовки этого устройства",
+  "copyHeaderDump": "Скопировать дамп",
+  "fillHeaderDefaults": "Заполнить поля дефолтами",
+  "subscriptionHeaderOverrides": "Подмена заголовков",
+  "enableHeaderOverrides": "Включить подмену заголовков",
+  "importHeaderBatch": "Импорт пачкой",
+  "resetHeaderOverrides": "Сбросить всё"
 }

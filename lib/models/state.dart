@@ -242,6 +242,8 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     String? matchTarget,
     @Default(false) bool safeMode,
     @Default([]) List<Map<String, Object?>> proxyChains,
+    @Default(false) bool subscriptionHeadersEnabled,
+    @Default({}) Map<String, String> subscriptionHeaders,
   }) = _MakeRealProfileState;
 }
 

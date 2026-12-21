@@ -1,5 +1,47 @@
 # Changelog
 
+## FlClashX-unbound (2026-12-21)
+
+Fork of [flclashx/FlClashX](https://github.com/flclashx/FlClashX) (base: `v0.5.12`).
+
+### English
+
+**Features**
+
+- **Subscription header overrides** — Added persisted settings in `AppSettingProps` (`lib/models/config.dart`) and `MakeRealProfileState` (`lib/models/state.dart`): `headerOverrideEnabled` (default `false`), `User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model`, and multiline `headerOverrideExtraHeaders` (`Key: Value` per line).
+- **Case-insensitive deduplicated merging** — Added `lib/common/subscription_headers.dart` (`parseHeaderLines`, `applySubscriptionHeaderOverrides`, `importHeaderDump`, `formatHeaderDump`, `replaceHeader`), integrated into `Request._download` (`lib/common/request.dart`), `DownloadAdapter.fetch` (`lib/common/download_adapter.dart`), and Mihomo `proxy-providers` / `rule-providers` + `global-ua` (`lib/common/task.dart`, `lib/providers/actions/setup.dart`). When disabled, behavior matches upstream FlClashX.
+- **Settings UI & device header dump** — Added `SubscriptionHeadersView` (`lib/views/config/subscription_headers.dart`) accessible from Settings (`lib/views/tools.dart`): displays native device headers (`User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model`), copy dump, fill fields with defaults, toggle override, individual fields, multiline extra headers editor, batch import dialog, and reset all.
+- **Localization** — Added English and Russian strings in `arb/intl_en.arb` and `arb/intl_ru.arb` and regenerated `lib/l10n/`.
+- **Updates** — Redirected `repository` in `lib/common/constant.dart` from `flclashx/FlClashX` to `seidk3k/FlClashX-unbound` so upstream updater does not overwrite modified builds.
+- **Tests** — Added `test/subscription_headers_test.dart` covering disabled defaults, case-insensitive override & `extraHeaders`, batch import parser, and ordered dump formatter.
+
+**Build & CI**
+
+- **GitHub Actions** — Added `.github/workflows/build-unbound.yml` with `verify` (`flutter pub get`, `intl_utils:generate`, `build_runner`, `flutter test test/subscription_headers_test.dart`), `build-android` (`arm64-v8a` APK with temporary CI keystore if absent), `build-windows` (`amd64` portable ZIP), and tag-triggered GitHub Release job.
+- **Android signing config** — Updated `android/app/build.gradle.kts` to read optional `storeFile` from `android/local.properties` (falling back to `android/app/keystore.jks`) and added `*.jks` and `/android/local.properties` to `.gitignore`.
+- **Android cross-build on Windows** — Updated `plugins/rust_api/hook/build.dart` to fall back to `LIBCLANG_PATH` and pass Clang `-resource-dir` via `BINDGEN_EXTRA_CLANG_ARGS` when the NDK omits `libclang` (Windows host builds). Existing Linux/macOS NDK lookup is unchanged.
+- **Fixes** — Restored `fullSettingsUnlocked`, removed duplicate `cancel` key, and removed trailing JSON commas in `arb/intl_en.arb` / `arb/intl_ru.arb`.
+
+### Русский
+
+**Новые возможности**
+
+- **Подмена заголовков подписки** — В `AppSettingProps` (`lib/models/config.dart`) и `MakeRealProfileState` (`lib/models/state.dart`) добавлены сохраняемые параметры: `headerOverrideEnabled` (по умолчанию `false`), `User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model` и многострочное поле `headerOverrideExtraHeaders` (`Key: Value` по строке).
+- **Регистронезависимое слияние без дубликатов** — Добавлен модуль `lib/common/subscription_headers.dart` (`parseHeaderLines`, `applySubscriptionHeaderOverrides`, `importHeaderDump`, `formatHeaderDump`, `replaceHeader`), подключённый в `Request._download` (`lib/common/request.dart`), `DownloadAdapter.fetch` (`lib/common/download_adapter.dart`) и передачу заголовков в Mihomo `proxy-providers` / `rule-providers` + `global-ua` (`lib/common/task.dart`, `lib/providers/actions/setup.dart`). При выключенной подмене поведение совпадает с оригиналом.
+- **Интерфейс и дамп дефолтных заголовков** — Добавлен экран `SubscriptionHeadersView` (`lib/views/config/subscription_headers.dart`) в разделе настроек (`lib/views/tools.dart`): карточка родных заголовков устройства (`User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model`), копирование дампа, заполнение полей дефолтами, переключатель подмены, отдельные поля, многострочный редактор доп. заголовков, импорт пачкой и сброс всех полей.
+- **Локализация** — Добавлены строки EN/RU в `arb/intl_en.arb` и `arb/intl_ru.arb`, перегенерирован `lib/l10n/`.
+- **Автообновления** — Константа `repository` в `lib/common/constant.dart` перенаправлена с `flclashx/FlClashX` на `seidk3k/FlClashX-unbound`, чтобы оригинальный апдейтер не перезаписал сборку.
+- **Тесты** — Добавлен `test/subscription_headers_test.dart` (выключенный режим, регистронезависимая подмена и `extraHeaders`, парсер импорта пачкой, форматтер дампа).
+
+**Сборка и CI**
+
+- **GitHub Actions** — Добавлен `.github/workflows/build-unbound.yml`: `verify` (`flutter pub get`, `intl_utils:generate`, `build_runner`, `flutter test test/subscription_headers_test.dart`), `build-android` (`arm64-v8a` APK с временным CI keystore при отсутствии секретов), `build-windows` (`amd64` portable ZIP) и джоба публикации GitHub Release по тегам `v*`.
+- **Подпись Android** — В `android/app/build.gradle.kts` добавлена поддержка `storeFile` из `android/local.properties` (с fallback на `android/app/keystore.jks`); в `.gitignore` добавлены `*.jks` и `/android/local.properties`.
+- **Сборка Android на Windows** — В `plugins/rust_api/hook/build.dart` добавлен fallback на `LIBCLANG_PATH` с передачей `-resource-dir` в `BINDGEN_EXTRA_CLANG_ARGS`, если в NDK отсутствует `libclang` (сборка на Windows). Поведение на Linux/macOS не изменено.
+- **Исправления** — В `arb/intl_en.arb` и `arb/intl_ru.arb` восстановлен ключ `fullSettingsUnlocked`, удалён дубликат `cancel` и лишние запятые в конце JSON.
+
+---
+
 ## v0.5.12 (2026-12-12)
 
 **Features**

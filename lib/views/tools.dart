@@ -18,6 +18,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'config/advanced.dart';
 import 'config/custom_resources.dart';
+import 'config/subscription_headers.dart';
 import 'developer.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
@@ -68,6 +69,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         if (system.isAndroid) const _AccessItem(),
         const _AdvancedConfigItem(),
         const _CustomResourcesItem(),
+        const _SubscriptionHeadersItem(),
         const _GeneralItem(),
       ],
       footer: [
@@ -229,6 +231,17 @@ class _AccessItem extends StatelessWidget {
       widget: const AccessView(),
     );
   }
+}
+
+class _SubscriptionHeadersItem extends StatelessWidget {
+  const _SubscriptionHeadersItem();
+
+  @override
+  Widget build(BuildContext context) => ListItem.open(
+    title: Text(context.appLocalizations.subscriptionHeadersTitle),
+    leading: const GlyphIcon(AppGlyphs.key),
+    widget: const SubscriptionHeadersView(),
+  );
 }
 
 class _GeneralItem extends StatelessWidget {

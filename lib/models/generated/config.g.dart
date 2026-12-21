@@ -109,6 +109,14 @@ _AppSettingProps _$AppSettingPropsFromJson(
       const {},
   appliedHeadersUpdate: json['appliedHeadersUpdate'] as String?,
   headerBackup: json['headerBackup'] as Map<String, dynamic>? ?? const {},
+  headerOverrideEnabled: json['headerOverrideEnabled'] as bool? ?? false,
+  headerOverrideUserAgent: json['headerOverrideUserAgent'] as String? ?? '',
+  headerOverrideHwid: json['headerOverrideHwid'] as String? ?? '',
+  headerOverrideDeviceOs: json['headerOverrideDeviceOs'] as String? ?? '',
+  headerOverrideVerOs: json['headerOverrideVerOs'] as String? ?? '',
+  headerOverrideDeviceModel: json['headerOverrideDeviceModel'] as String? ?? '',
+  headerOverrideExtraHeaders:
+      json['headerOverrideExtraHeaders'] as String? ?? '',
 );
 
 Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
@@ -155,6 +163,13 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'panelSetSettings': instance.panelSetSettings.toList(),
       'appliedHeadersUpdate': instance.appliedHeadersUpdate,
       'headerBackup': instance.headerBackup,
+      'headerOverrideEnabled': instance.headerOverrideEnabled,
+      'headerOverrideUserAgent': instance.headerOverrideUserAgent,
+      'headerOverrideHwid': instance.headerOverrideHwid,
+      'headerOverrideDeviceOs': instance.headerOverrideDeviceOs,
+      'headerOverrideVerOs': instance.headerOverrideVerOs,
+      'headerOverrideDeviceModel': instance.headerOverrideDeviceModel,
+      'headerOverrideExtraHeaders': instance.headerOverrideExtraHeaders,
     };
 
 const _$RequestFeedEnumMap = {

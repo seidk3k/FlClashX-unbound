@@ -573,6 +573,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "copyEnvVar": MessageLookupByLibrary.simpleMessage(
       "Копировать переменные окружения",
     ),
+    "copyHeaderDump": MessageLookupByLibrary.simpleMessage("Скопировать дамп"),
     "copyLink": MessageLookupByLibrary.simpleMessage("Копировать ссылку"),
     "copySuccess": MessageLookupByLibrary.simpleMessage("Скопировано"),
     "core": MessageLookupByLibrary.simpleMessage("Ядро"),
@@ -669,6 +670,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "developerMode": MessageLookupByLibrary.simpleMessage("Режим разработчика"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage(
       "Режим разработчика включён.",
+    ),
+    "deviceDefaultHeaders": MessageLookupByLibrary.simpleMessage(
+      "Дефолтные заголовки этого устройства",
     ),
     "deviceIdNotSent": MessageLookupByLibrary.simpleMessage(
       "Подписка требует HWID, но приложение его не отправило. Включите отправку HWID в настройках профиля.",
@@ -771,6 +775,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "emptyTip": m25,
     "en": MessageLookupByLibrary.simpleMessage("Английский"),
+    "enableHeaderOverrides": MessageLookupByLibrary.simpleMessage(
+      "Включить подмену заголовков",
+    ),
     "enabled": MessageLookupByLibrary.simpleMessage("Включено"),
     "error": MessageLookupByLibrary.simpleMessage("Ошибка"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("Подробности ошибки"),
@@ -853,6 +860,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "file": MessageLookupByLibrary.simpleMessage("Файл"),
     "fileIsUpdate": MessageLookupByLibrary.simpleMessage(
       "Файл изменён. Сохранить изменения?",
+    ),
+    "fillHeaderDefaults": MessageLookupByLibrary.simpleMessage(
+      "Заполнить поля дефолтами",
     ),
     "filter": MessageLookupByLibrary.simpleMessage("Фильтр"),
     "filters": MessageLookupByLibrary.simpleMessage("Фильтры"),
@@ -970,6 +980,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Импорт заменит текущие группы прокси, правила и настройки этого профиля",
     ),
     "importFile": MessageLookupByLibrary.simpleMessage("Импорт из файла"),
+    "importHeaderBatch": MessageLookupByLibrary.simpleMessage("Импорт пачкой"),
     "importUrl": MessageLookupByLibrary.simpleMessage("Импорт по URL"),
     "inbound": MessageLookupByLibrary.simpleMessage("Входящие"),
     "includeInterface": MessageLookupByLibrary.simpleMessage(
@@ -998,9 +1009,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Введите содержимое правила",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -1576,6 +1588,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetAppTip": MessageLookupByLibrary.simpleMessage(
       "Будут удалены все профили, настройки и рабочая папка приложения, после чего приложение закроется. Продолжить?",
     ),
+    "resetHeaderOverrides": MessageLookupByLibrary.simpleMessage(
+      "Сбросить всё",
+    ),
     "resetPageChangesTip": MessageLookupByLibrary.simpleMessage(
       "На этой странице есть изменения. Сбросить их?",
     ),
@@ -1985,6 +2000,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "subscriptionExpiresToday": MessageLookupByLibrary.simpleMessage(
       "Ваша подписка истекает сегодня",
+    ),
+    "subscriptionHeaderOverrides": MessageLookupByLibrary.simpleMessage(
+      "Подмена заголовков",
+    ),
+    "subscriptionHeadersTitle": MessageLookupByLibrary.simpleMessage(
+      "Подмена заголовков / HWID",
     ),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Информация о подписке",

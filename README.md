@@ -1,157 +1,179 @@
-<div>
+# FlClashX-unbound
 
-[**English**](README_EN.md) · [**中文**](README_ZH.md)
+[English](#english) · [Русский](#русский) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
-</div>
+Fork of [flclashx/FlClashX](https://github.com/flclashx/FlClashX) (based on [FlClash](https://github.com/chen08209/FlClash) and [Mihomo](https://github.com/MetaCubeX/mihomo)) maintained at [seidk3k/FlClashX-unbound](https://github.com/seidk3k/FlClashX-unbound).
 
-## FlClashX
+---
 
-[![Downloads](https://img.shields.io/github/downloads/flclashx/FlClashX/total?style=flat-square&logo=github)](https://github.com/flclashx/FlClashX/releases/)
-[![Last Version](https://img.shields.io/github/release/flclashx/FlClashX/all.svg?style=flat-square)](https://github.com/flclashx/FlClashX/releases/)
-[![License](https://img.shields.io/github/license/flclashx/FlClashX?style=flat-square)](LICENSE)
+## English
 
-[![Channel](https://img.shields.io/badge/Telegram-Chat-blue?style=flat-square&logo=telegram)](https://t.me/FlClashX)
+### Purpose
 
-Форк многоплатформенного прокси-клиента [FlClash](https://github.com/chen08209/FlClash) на основе Mihomo, простого и удобного в использовании, с открытым исходным кодом и без рекламы. Сделан для VPN-сервисов: подписка управляет видом и настройками приложения через заголовки ответа панели.
+FlClashX-unbound adds full configurable subscription request header overrides and a one-click dump of the current device's default headers. It is designed for managing client/device headers cleanly on Windows and Android and transferring exact header profiles between devices without hardcoding personal values.
 
-Десктопный вид:
+### Key differences from upstream FlClashX
 
-<p style="text-align: center;">
-    <img alt="desktop" src="snapshots/desktop.gif">
-</p>
+- **Subscription header overrides** (`Settings → Subscription headers / HWID`):
+  - Global toggle (`headerOverrideEnabled`, default `false`).
+  - Individual override fields for `User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os`, and `x-device-model`.
+  - Multiline extra headers field (`Key: Value` per line; empty lines, `#` comments, and invalid lines are ignored).
+  - Case-insensitive deduplicated header merging across `Request._download`, `DownloadAdapter.fetch`, and Mihomo `proxy-providers` / `rule-providers` (plus `global-ua`).
+  - Any empty override field falls back to the device's native default value.
+- **Unchanged default behavior**: When header override is disabled, behavior is identical to upstream FlClashX.
+- **Device default header dump**:
+  - Displays the native unspoofed headers generated on the current device.
+  - **Copy header dump** copies clean `Key: Value` lines to the clipboard.
+  - **Fill fields with defaults** populates the five standard override fields with the device's native values.
+  - **Import batch** parses a pasted `Header: Value` block into the five standard fields and routes all other headers into extra headers.
+  - **Reset all** clears all override fields and disables overrides.
+- **Localization**: Added English and Russian UI strings (`arb/intl_en.arb`, `arb/intl_ru.arb`).
+- **Auto-updates**: Update repository constant redirected from `flclashx/FlClashX` to `seidk3k/FlClashX-unbound` (`lib/common/constant.dart`), preventing upstream updates from overwriting this fork.
+- **CI workflow**: Added `.github/workflows/build-unbound.yml` to test and build Windows x64 portable ZIP and Android `arm64-v8a` APK.
 
-Мобильный вид:
+### Usage
 
-<p style="text-align: center;">
-    <img alt="mobile" src="snapshots/mobile.gif">
-</p>
+1. Open **Settings → Subscription headers / HWID**.
+2. Inspect or click **Copy header dump** to export the current device's default headers:
+   ```text
+   User-Agent: <your-user-agent>
+   x-hwid: <your-hwid>
+   x-device-os: <your-os>
+   x-ver-os: <your-os-version>
+   x-device-model: <your-device-model>
+   ```
+3. To override headers:
+   - Enable **Enable header overrides**.
+   - Click **Fill fields with defaults** (to edit only 1–2 fields), type directly into individual fields, or click **Import batch** and paste a `Header: Value` block:
+     ```text
+     User-Agent: <custom-user-agent>
+     x-hwid: <custom-hwid>
+     x-device-os: <custom-os>
+     x-ver-os: <custom-os-version>
+     x-device-model: <custom-device-model>
+     x-app-version: <custom-version>
+     x-client: <custom-client>
+     ```
+   - Use **Reset all** to disable overrides and clear all fields.
 
-## Возможности
+### Build
 
-В основе FlClash v0.9.2 и ядро mihomo v1.19.35, поэтому всё, что умеет оригинал, работает и здесь: профили по ссылке и из файла, встроенный редактор, скрипты переопределения, свои правила, прокси и группы, просмотр соединений, запросов, DNS и логов, резервные копии через WebDAV или файл, плитка быстрых настроек и Android TV, трей и горячие клавиши на десктопе. Сверху форк добавляет:
+#### GitHub Actions
 
-### Для провайдера
+`.github/workflows/build-unbound.yml` runs on `workflow_dispatch`, pushes to `main`, and tags `v*`:
+- `verify`: `flutter pub get`, `dart run intl_utils:generate`, `dart run build_runner build --delete-conflicting-outputs`, and `flutter test test/subscription_headers_test.dart`.
+- `build-android` (`ubuntu-latest`): builds `FlClashX-unbound-android-arm64-v8a.apk` (generates a temporary CI keystore when no signing key is present).
+- `build-windows` (`windows-latest`): builds `FlClashX-unbound-windows-amd64.zip`.
+- `release`: publishes both artifacts to GitHub Releases on `v*` tags.
 
-🧾 **Заголовки подписки `flclashx-*`:** вид приложения и вкладки прокси, набор и порядок карточек дашборда, фон, переключатели приложения, запасные адреса панели, название и логотип сервиса, кнопки продления и докупки трафика. Подробно на [flclashx.app](https://flclashx.app/#headers).
+#### Local build
 
-🔒 **Настройки из подписки закреплены за провайдером:** ключи конфига (порты, режим, TUN, стек, MTU, маршруты, geo и другие) и заголовки применяются при каждом обновлении подписки и при переключении на профиль. Большинство из них пользователь может забрать себе, а потом вернуть настройку провайдера; списки приложений Android и набор карточек дашборда всегда следуют подписке.
-
-🪪 **HWID:** приложение отправляет `x-hwid`, `x-device-os`, `x-ver-os` и `x-device-model` (Remnawave и совместимые панели) и показывает диалоги, когда превышен лимит устройств или HWID не поддерживается.
-
-🧭 **Расширенный дашборд:** логотип и название сервиса в одну строку, тариф, выбранный сервер с флагом и IP, объявление, кнопки продления подписки и докупки трафика.
-
-⏰ **Уведомления об окончании подписки** за 3, 2, 1 день, в день окончания и после истечения, на всех платформах. Тап ведёт на страницу продления.
-
-🌐 **Из YAML подписки:** `flclashx-override` у группы GLOBAL, подписи серверов и групп (`serverDescription`, `groupDescription`), внешний контроллер и Zashboard.
-
-### Android
-
-📱 **120 Гц:** пока приложение на экране, дисплей работает на самой высокой частоте (90/120/144 Гц); в фоне частота возвращается системе.
-
-🔔 **Уведомление VPN** показывает только название сервиса из подписки (без него имя профиля) и, если включено в «Настройки → Общие», кнопку остановки.
-
-🎯 **Контроль доступа:** «Умный выбор» отправляет установленные российские приложения мимо VPN, а остальные в VPN. `tun.include-package` и `tun.exclude-package` из профиля действуют всегда и стоят выше ручного выбора приложений.
-
-🔗 **Ссылки `flclashx://install-config`** добавляют профиль сразу, без подтверждения, и приложение сообщает об этом.
-
-📺 **Android TV:** кнопка «Добавить профиль из буфера», выбор профиля, передача профиля с телефона по QR-коду.
-
-### Десктоп
-
-💻 **macOS:** режим «Прикрепить к строке меню»: окно открывается по клику на иконку в строке меню, значка в Dock нет.
-
-🇷🇺🇨🇳 **Windows:** русский и китайский языки в установщике.
-
-### Интерфейс
-
-🪟 **Стекло** на карточках дашборда, шторках, карточках и группах настроек; степень задаётся в настройках темы или ключом `app.glass` в заголовке `flclashx-view`.
-
-📊 **Дашборд:** карточку статуса и объявление можно переставлять; среди проверок доступности сервисов есть Госуслуги, Сбербанк, VK, Яндекс и Кинопоиск; качество IP текущего выхода.
-
-🧭 **Вкладка прокси:** поиск, режим, проверка задержки и сворачивание групп собраны в одну группу кнопок, остальное в меню «Ещё».
-
-🛠️ **Настройки по умолчанию:** поиск процессов включён, TUN включён, системный прокси выключен, прокси показаны списком, китайских пресетов нет.
-
-🗑️ **«Сброс приложения»** в общих настройках удаляет все профили, настройки и рабочую папку и закрывает приложение. Логи можно писать в файл.
-
-🌍 **Локализация:** переработанный русский язык, всего 7 языков.
-
-## Заголовки и параметры подписки
-
-Какие HTTP-заголовки ответа панели и YAML-параметры понимает приложение, с примерами и шаблоном для панели, описано на [flclashx.app](https://flclashx.app/#headers).
-
-Настройку, которую задаёт подписка, приложение показывает приглушённой. Пользователь может забрать её себе, и тогда обновления подписки и смена профиля её не трогают. Вернуть настройку провайдера можно правым кликом или долгим нажатием по строке, а все сразу пунктом «Вернуть настройки провайдера» в «Общие → Логи и диагностика».
-
-## Использование
-
-**Импорт профиля по ссылке.** Ссылка такого вида добавляет подписку в FlClashX сразу, без подтверждения. Схемы `clash://`, `clashmeta://`, `flclash://` и `clashx://` работают так же.
-
-```text
-flclashx://install-config?url=<ссылка на подписку в URL-кодировке>
-```
-
-**Автоматизация на Android.** Tasker, MacroDroid и похожие приложения могут запускать, останавливать и переключать VPN, открывая activity с одним из действий:
-
-```text
-com.follow.clashx.action.START
-com.follow.clashx.action.STOP
-com.follow.clashx.action.TOGGLE
-```
-
-С компьютера то же самое через adb:
+Requirements: Flutter `3.50.2`, Go `1.27.1`, Rust `1.99.0` (targets `x86_64-pc-windows-msvc` and `aarch64-linux-android`), JDK 17, Android SDK/NDK (`platforms;android-37.0`, `build-tools;37.0.0`, `ndk;28.2.13676358`), and on Windows: Visual Studio 2022 Build Tools (C++, CMake, Windows SDK, VC ATL) + LLVM (`LIBCLANG_PATH` for Android cross-builds).
 
 ```bash
-adb shell am start -a com.follow.clashx.action.TOGGLE
-```
-
-**Иконка в трее на Linux.** Пакет `.deb` ставит зависимости сам. Для AppImage и `.rpm` установите AyatanaAppIndicator:
-
-```bash
-sudo apt-get install libayatana-appindicator3-1   # Debian и Ubuntu
-sudo dnf install libayatana-appindicator-gtk3     # Fedora
-```
-
-**Десктоп без пользователя.** Ядро запускается только после принятия дисклеймера. Где нажать на него некому, например в контейнере, задайте переменную окружения `FLCLASH_ACCEPT_DISCLAIMER=1`, и он будет принят при первом запуске.
-
-## Скачать
-
-Сборки лежат в [GitHub Releases](https://github.com/flclashx/FlClashX/releases).
-
-| Платформа | Пакеты |
-| --- | --- |
-| Android | APK для `arm64-v8a`, `armeabi-v7a` и `x86_64`; большинству телефонов нужен `arm64-v8a` |
-| Windows 10 и новее | Установщик (`.exe`) или портативный `.zip`, для x64 и ARM64 |
-| macOS 12 и новее | DMG для Apple Silicon и Intel |
-| Linux | `.deb`, `.rpm` и AppImage, для x64 и ARM64; в AUR пакеты `flclashx-bin` и `flclashx-git` |
-
-<a href="https://github.com/flclashx/FlClashX/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" width="200px"/></a>
-
-## Сборка из исходников
-
-Нужны [Flutter](https://docs.flutter.dev/get-started/install) 3.50, [Go](https://go.dev/dl/) 1.27 и [Rust](https://rustup.rs/), установленный через rustup. Каждая платформа собирается на своей системе, кроме Android, который собирается где угодно.
-
-```bash
-git clone https://github.com/flclashx/FlClashX.git
-cd FlClashX
 flutter pub get
-dart setup.dart android   # или windows, macos, linux
+dart run intl_utils:generate
+dart run build_runner build --delete-conflicting-outputs
+flutter test test/subscription_headers_test.dart
+
+# Android arm64-v8a APK -> dist/
+dart setup.dart android --arch arm64 --env stable -v
+
+# Windows amd64 portable ZIP -> dist/
+dart setup.dart windows --arch amd64 --targets zip --env stable -v
 ```
 
-Пакеты появятся в `dist/`. Ядро на Go и библиотеки на Rust собираются вместе с Flutter-сборкой.
+### Android APK signing note
 
-| Платформа | Дополнительно |
-| --- | --- |
-| Android | Android SDK с NDK. `--arch arm64` собирает один ABI |
-| Windows | [Inno Setup](https://jrsoftware.org/isinfo.php) 6 для установщика |
-| macOS | Xcode и Node.js; скрипт ставит `create-dmg` через npm |
-| Linux | Debian или Ubuntu; скрипт ставит пакеты для сборки через apt и скачивает `appimagetool` |
+APKs built by this fork (locally or in CI) are signed with a different certificate than upstream `flclashx/FlClashX`. Android will refuse an in-place upgrade over the upstream app; uninstall upstream first (back up your profiles if needed) before installing `FlClashX-unbound-android-arm64-v8a.apk`.
 
-Остальные параметры, например `--targets` для сборки только части форматов: `dart setup.dart --help`.
+### Credits & License
 
-## Star
+Original upstream projects: [flclashx/FlClashX](https://github.com/flclashx/FlClashX) and [chen08209/FlClash](https://github.com/chen08209/FlClash). See [README.upstream.md](README.upstream.md) for upstream documentation and [LICENSE](LICENSE) for license terms.
 
-<p style="text-align: center;">
-Самый простой способ поддержать разработчиков — нажать на звездочку (⭐) в верхней части страницы.<br>
-Если хотите поддержать копеечкой, то можно <a href="https://t.me/tribute/app?startapp=dtyh">сделать это тут.</a></p>
+---
 
-**TON USDT:** `UQDSfrJ_k1BdsknhdR_zj4T3Is3OdMylD8PnDJ9mxO35i-TE`
+## Русский
+
+### Назначение
+
+FlClashX-unbound добавляет настраиваемую подмену HTTP-заголовков подписки и дамп дефолтных заголовков текущего устройства в один клик. Форк предназначен для удобного управления заголовками на Windows и Android и переноса параметров между устройствами без хардкода личных данных.
+
+### Ключевые отличия от оригинала FlClashX
+
+- **Подмена заголовков подписки** (`Настройки → Подмена заголовков / HWID`):
+  - Общий переключатель (`headerOverrideEnabled`, по умолчанию `false`).
+  - Отдельные поля для `User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os` и `x-device-model`.
+  - Многострочное поле дополнительных заголовков (`Key: Value` по одной строке; пустые строки, комментарии `#` и некорректные строки игнорируются).
+  - Регистронезависимое слияние без дубликатов во всех точках загрузки (`Request._download`, `DownloadAdapter.fetch`) и при передаче заголовков в Mihomo `proxy-providers` / `rule-providers` (включая `global-ua`).
+  - Пустые стандартные поля автоматически подставляют родное значение текущего устройства.
+- **Поведение по умолчанию**: при выключенном переключателе работа полностью совпадает с оригинальным FlClashX.
+- **Дамп дефолтных заголовков устройства**:
+  - Карточка с реальными неподменёнными заголовками этого устройства.
+  - **Скопировать дамп** — копирует чистые строки `Key: Value` в буфер обмена.
+  - **Заполнить поля дефолтами** — подставляет родные значения в 5 стандартных полей.
+  - **Импорт пачкой** — разбирает вставленный текст формата `Header: Value`: 5 стандартных заголовков раскладываются по своим полям, остальные попадают в дополнительные.
+  - **Сбросить всё** — очищает все поля и выключает подмену.
+- **Локализация**: добавлены строки интерфейса на русском и английском (`arb/intl_ru.arb`, `arb/intl_en.arb`).
+- **Автообновления**: проверка обновлений перенаправлена с `flclashx/FlClashX` на `seidk3k/FlClashX-unbound` (`lib/common/constant.dart`), чтобы апдейтер оригинала не перезаписал модифицированную сборку.
+- **CI workflow**: добавлен `.github/workflows/build-unbound.yml` для проверки, тестов и сборки Windows x64 portable ZIP и Android `arm64-v8a` APK.
+
+### Использование
+
+1. Откройте **Настройки → Подмена заголовков / HWID**.
+2. Просмотрите или нажмите **Скопировать дамп**, чтобы выгрузить родные заголовки устройства:
+   ```text
+   User-Agent: <your-user-agent>
+   x-hwid: <your-hwid>
+   x-device-os: <your-os>
+   x-ver-os: <your-os-version>
+   x-device-model: <your-device-model>
+   ```
+3. Для подмены:
+   - Включите **Включить подмену заголовков**.
+   - Нажмите **Заполнить поля дефолтами** (если нужно изменить только 1–2 поля), заполните поля вручную или нажмите **Импорт пачкой** и вставьте блок `Header: Value`:
+     ```text
+     User-Agent: <custom-user-agent>
+     x-hwid: <custom-hwid>
+     x-device-os: <custom-os>
+     x-ver-os: <custom-os-version>
+     x-device-model: <custom-device-model>
+     x-app-version: <custom-version>
+     x-client: <custom-client>
+     ```
+   - Кнопка **Сбросить всё** очищает поля и отключает подмену.
+
+### Сборка
+
+#### GitHub Actions
+
+`.github/workflows/build-unbound.yml` запускается вручную (`workflow_dispatch`), по `push` в `main` и по тегам `v*`:
+- `verify`: `flutter pub get`, `dart run intl_utils:generate`, `dart run build_runner build --delete-conflicting-outputs` и `flutter test test/subscription_headers_test.dart`.
+- `build-android` (`ubuntu-latest`): собирает `FlClashX-unbound-android-arm64-v8a.apk` (при отсутствии ключа подписи создаёт временный self-signed keystore на раннере).
+- `build-windows` (`windows-latest`): собирает `FlClashX-unbound-windows-amd64.zip`.
+- `release`: при пуше тега `v*` публикует оба артефакта в GitHub Releases.
+
+#### Локальная сборка
+
+Требуются: Flutter `3.50.2`, Go `1.27.1`, Rust `1.99.0` (таргеты `x86_64-pc-windows-msvc` и `aarch64-linux-android`), JDK 17, Android SDK/NDK (`platforms;android-37.0`, `build-tools;37.0.0`, `ndk;28.2.13676358`), на Windows — Visual Studio 2022 Build Tools (C++, CMake, Windows SDK, VC ATL) и LLVM (`LIBCLANG_PATH` для кросс-сборки Android).
+
+```bash
+flutter pub get
+dart run intl_utils:generate
+dart run build_runner build --delete-conflicting-outputs
+flutter test test/subscription_headers_test.dart
+
+# Android arm64-v8a APK -> dist/
+dart setup.dart android --arch arm64 --env stable -v
+
+# Windows amd64 portable ZIP -> dist/
+dart setup.dart windows --arch amd64 --targets zip --env stable -v
+```
+
+### Примечание о подписи Android APK
+
+APK этого форка (локальные и CI-сборки) подписаны другим сертификатом относительно оригинального `flclashx/FlClashX`. Обновить оригинал поверх нельзя: перед установкой `FlClashX-unbound-android-arm64-v8a.apk` необходимо удалить оригинальное приложение (при необходимости предварительно сделав резервную копию профилей).
+
+### Благодарности и лицензия
+
+Оригинальные проекты: [flclashx/FlClashX](https://github.com/flclashx/FlClashX) и [chen08209/FlClash](https://github.com/chen08209/FlClash). Оригинальная документация сохранена в [README.upstream.md](README.upstream.md), условия лицензии — в [LICENSE](LICENSE).

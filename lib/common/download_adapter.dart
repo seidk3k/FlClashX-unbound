@@ -45,13 +45,28 @@ class DownloadAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    options.headers = {
-      HttpHeaders.userAgentHeader: _userAgent(),
-      HttpHeaders.acceptEncodingHeader: 'gzip',
-      for (final MapEntry(:key, :value) in options.headers.entries)
-        if (value != null)
-          key: _ascii(value is List ? value.join(', ') : '$value'),
-    };
+    final merged = <String, String>{};
+    void put(String key, String value) {
+      final old = merged.keys
+          .where((candidate) => candidate.toLowerCase() == key.toLowerCase())
+          .toList();
+      for (final candidate in old) {
+        merged.remove(candidate);
+      }
+      merged[key] = value;
+    }
+
+    put(HttpHeaders.userAgentHeader, _userAgent());
+    put(HttpHeaders.acceptEncodingHeader, 'gzip');
+    for (final entry in options.headers.entries) {
+      if (entry.value != null) {
+        put(
+          entry.key,
+          _ascii(entry.value is List ? entry.value.join(', ') : '${entry.value}'),
+        );
+      }
+    }
+    options.headers = merged;
     final receiveErrors = options.receiveDataWhenStatusError;
     // Otherwise the h2 adapter buffers redirect and error bodies nobody reads.
     options.receiveDataWhenStatusError = false;

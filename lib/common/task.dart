@@ -292,9 +292,53 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   confineProviders('rule-providers', rulesProviderDirectoryName);
   injectUnconfinedProviders('proxy-providers', data.injectedProxyProviders);
   injectUnconfinedProviders('rule-providers', data.injectedRuleProviders);
+  if (data.subscriptionHeadersEnabled) {
+    for (final section in ['proxy-providers', 'rule-providers']) {
+      final providers = rawConfig[section];
+      if (providers is! Map) continue;
+      for (final provider in providers.values) {
+        if (provider is! Map ||
+            provider['type'] == 'inline' ||
+            provider['type'] == 'file') {
+          continue;
+        }
+        final current = provider['header'];
+        final merged = <String, dynamic>{};
+        void putHeader(String key, List<dynamic> values) {
+          merged.removeWhere(
+            (existing, _) => existing.toLowerCase() == key.toLowerCase(),
+          );
+          merged[key] = values;
+        }
+
+        if (current is Map) {
+          for (final entry in current.entries) {
+            putHeader(
+              entry.key.toString(),
+              entry.value is List ? entry.value as List : [entry.value],
+            );
+          }
+        }
+        for (final entry in data.subscriptionHeaders.entries) {
+          putHeader(entry.key, [entry.value]);
+        }
+        provider['header'] = merged;
+      }
+    }
+  }
   rawConfig['profile']['store-selected'] = false;
   rawConfig['geox-url'] = realPatchConfig.geoXUrl.raw;
-  rawConfig['global-ua'] = realPatchConfig.globalUa ?? defaultUA;
+  String? overrideUa;
+  if (data.subscriptionHeadersEnabled) {
+    for (final entry in data.subscriptionHeaders.entries) {
+      if (entry.key.toLowerCase() == 'user-agent') {
+        overrideUa = entry.value;
+        break;
+      }
+    }
+  }
+  rawConfig['global-ua'] =
+      overrideUa ?? realPatchConfig.globalUa ?? defaultUA;
   if (rawConfig['hosts'] == null) {
     rawConfig['hosts'] = {};
   }

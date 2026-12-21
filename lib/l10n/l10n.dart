@@ -8032,8 +8032,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -8782,6 +8781,86 @@ class AppLocalizations {
     return Intl.message(
       'Full settings are open until the app restarts',
       name: 'fullSettingsUnlocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subscription headers / HWID`
+  String get subscriptionHeadersTitle {
+    return Intl.message(
+      'Subscription headers / HWID',
+      name: 'subscriptionHeadersTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This device's default headers`
+  String get deviceDefaultHeaders {
+    return Intl.message(
+      'This device\'s default headers',
+      name: 'deviceDefaultHeaders',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy header dump`
+  String get copyHeaderDump {
+    return Intl.message(
+      'Copy header dump',
+      name: 'copyHeaderDump',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fill fields with defaults`
+  String get fillHeaderDefaults {
+    return Intl.message(
+      'Fill fields with defaults',
+      name: 'fillHeaderDefaults',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Header overrides`
+  String get subscriptionHeaderOverrides {
+    return Intl.message(
+      'Header overrides',
+      name: 'subscriptionHeaderOverrides',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable header overrides`
+  String get enableHeaderOverrides {
+    return Intl.message(
+      'Enable header overrides',
+      name: 'enableHeaderOverrides',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Import batch`
+  String get importHeaderBatch {
+    return Intl.message(
+      'Import batch',
+      name: 'importHeaderBatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reset all`
+  String get resetHeaderOverrides {
+    return Intl.message(
+      'Reset all',
+      name: 'resetHeaderOverrides',
       desc: '',
       args: [],
     );

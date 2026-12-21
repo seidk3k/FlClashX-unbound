@@ -748,6 +748,22 @@ class SetupAction extends _$SetupAction {
                 : lastMatchTarget(profileBase.base.matchRules)),
         safeMode: ref.read(safeModeProvider),
         proxyChains: setupState.proxyChains,
+        subscriptionHeadersEnabled: ref.read(appSettingProvider).headerOverrideEnabled,
+        subscriptionHeaders: ref.read(appSettingProvider).headerOverrideEnabled
+            ? applySubscriptionHeaderOverrides(
+                defaults: {
+                  'User-Agent': defaultUA,
+                  ...await deviceIdentity.headers(),
+                },
+                enabled: true,
+                userAgent: ref.read(appSettingProvider).headerOverrideUserAgent,
+                hwid: ref.read(appSettingProvider).headerOverrideHwid,
+                deviceOs: ref.read(appSettingProvider).headerOverrideDeviceOs,
+                verOs: ref.read(appSettingProvider).headerOverrideVerOs,
+                deviceModel: ref.read(appSettingProvider).headerOverrideDeviceModel,
+                extraHeaders: ref.read(appSettingProvider).headerOverrideExtraHeaders,
+              )
+            : const {},
       ),
     );
     if (profileBase == null) {

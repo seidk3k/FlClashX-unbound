@@ -8,6 +8,7 @@ import 'package:dio/io.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/download_adapter.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 
@@ -82,8 +83,25 @@ class Request {
     ResponseType responseType, {
     Duration timeout = downloadTimeoutDuration,
     Map<String, String> headers = const {},
-  }) {
+  }) async {
     final target = downloadTarget(url);
+    final setting = _read?.call(appSettingProvider);
+    final requestHeaders = setting?.headerOverrideEnabled == true
+        ? applySubscriptionHeaderOverrides(
+            defaults: {
+              'User-Agent': globalState.ua,
+              ...await deviceIdentity.headers(),
+              ...headers,
+            },
+            enabled: true,
+            userAgent: setting!.headerOverrideUserAgent,
+            hwid: setting.headerOverrideHwid,
+            deviceOs: setting.headerOverrideDeviceOs,
+            verOs: setting.headerOverrideVerOs,
+            deviceModel: setting.headerOverrideDeviceModel,
+            extraHeaders: setting.headerOverrideExtraHeaders,
+          )
+        : headers;
     final cancelToken = CancelToken();
     var oversized = false;
     return client
@@ -91,7 +109,7 @@ class Request {
           target.uri,
           options: Options(
             responseType: responseType,
-            headers: {...headers, ...target.headers},
+            headers: _mergeHeaderMaps(requestHeaders, target.headers),
             // Nothing asks for a range, so a 206 is a cut-off copy.
             validateStatus: (status) =>
                 status != null &&
@@ -236,6 +254,20 @@ class Request {
 }
 
 final request = Request();
+
+Map<String, String> _mergeHeaderMaps(
+  Map<String, String> first,
+  Map<String, Object> second,
+) {
+  final result = <String, String>{};
+  for (final entry in first.entries) {
+    replaceHeader(result, entry.key, entry.value);
+  }
+  for (final entry in second.entries) {
+    replaceHeader(result, entry.key, entry.value.toString());
+  }
+  return result;
+}
 
 const _releasePages = 5;
 

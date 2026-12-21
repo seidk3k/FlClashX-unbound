@@ -1040,5 +1040,13 @@
   "subscriptionUpdated": "Subscription updated",
   "pullToTestDelay": "Pull down to test the delay",
   "releaseToTestDelay": "Release to test the delay",
-  "fullSettingsUnlocked": "Full settings are open until the app restarts"
+  "fullSettingsUnlocked": "Full settings are open until the app restarts",
+  "subscriptionHeadersTitle": "Subscription headers / HWID",
+  "deviceDefaultHeaders": "This device's default headers",
+  "copyHeaderDump": "Copy header dump",
+  "fillHeaderDefaults": "Fill fields with defaults",
+  "subscriptionHeaderOverrides": "Header overrides",
+  "enableHeaderOverrides": "Enable header overrides",
+  "importHeaderBatch": "Import batch",
+  "resetHeaderOverrides": "Reset all"
 }

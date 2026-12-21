@@ -552,6 +552,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "copyEnvVar": MessageLookupByLibrary.simpleMessage(
       "Copy environment variables",
     ),
+    "copyHeaderDump": MessageLookupByLibrary.simpleMessage("Copy header dump"),
     "copyLink": MessageLookupByLibrary.simpleMessage("Copy link"),
     "copySuccess": MessageLookupByLibrary.simpleMessage("Copied successfully"),
     "core": MessageLookupByLibrary.simpleMessage("Core"),
@@ -646,6 +647,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "developerMode": MessageLookupByLibrary.simpleMessage("Developer mode"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage(
       "Developer mode is enabled.",
+    ),
+    "deviceDefaultHeaders": MessageLookupByLibrary.simpleMessage(
+      "This device\'s default headers",
     ),
     "deviceIdNotSent": MessageLookupByLibrary.simpleMessage(
       "The subscription requires a HWID, but the app did not send one. Turn on sending HWID in the profile settings.",
@@ -742,6 +746,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "emptyFallback": MessageLookupByLibrary.simpleMessage("Empty fallback"),
     "emptyTip": m25,
     "en": MessageLookupByLibrary.simpleMessage("English"),
+    "enableHeaderOverrides": MessageLookupByLibrary.simpleMessage(
+      "Enable header overrides",
+    ),
     "enabled": MessageLookupByLibrary.simpleMessage("Enabled"),
     "error": MessageLookupByLibrary.simpleMessage("Error"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("Error details"),
@@ -820,6 +827,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "file": MessageLookupByLibrary.simpleMessage("File"),
     "fileIsUpdate": MessageLookupByLibrary.simpleMessage(
       "The file has been modified. Save the changes?",
+    ),
+    "fillHeaderDefaults": MessageLookupByLibrary.simpleMessage(
+      "Fill fields with defaults",
     ),
     "filter": MessageLookupByLibrary.simpleMessage("Filter"),
     "filters": MessageLookupByLibrary.simpleMessage("Filters"),
@@ -937,6 +947,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Importing replaces the proxy groups, rules and settings this profile has now",
     ),
     "importFile": MessageLookupByLibrary.simpleMessage("Import from file"),
+    "importHeaderBatch": MessageLookupByLibrary.simpleMessage("Import batch"),
     "importUrl": MessageLookupByLibrary.simpleMessage("Import from URL"),
     "inbound": MessageLookupByLibrary.simpleMessage("Inbound"),
     "includeInterface": MessageLookupByLibrary.simpleMessage(
@@ -963,9 +974,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Enter the rule content",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
     ),
@@ -1511,6 +1523,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetAppTip": MessageLookupByLibrary.simpleMessage(
       "Every profile, setting and the app\'s working folder will be deleted, then the app closes. Continue?",
     ),
+    "resetHeaderOverrides": MessageLookupByLibrary.simpleMessage("Reset all"),
     "resetPageChangesTip": MessageLookupByLibrary.simpleMessage(
       "This page has changes. Are you sure you want to reset?",
     ),
@@ -1898,6 +1911,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "subscriptionExpiresToday": MessageLookupByLibrary.simpleMessage(
       "Your subscription expires today",
+    ),
+    "subscriptionHeaderOverrides": MessageLookupByLibrary.simpleMessage(
+      "Header overrides",
+    ),
+    "subscriptionHeadersTitle": MessageLookupByLibrary.simpleMessage(
+      "Subscription headers / HWID",
     ),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Subscription info",

@@ -376,6 +376,14 @@ abstract class AppSettingProps with _$AppSettingProps {
     /// The user's own values of the settings the current profile's headers
     /// now hold, put back once no selected profile sends them.
     @Default({}) Map<String, Object?> headerBackup,
+
+    @Default(false) bool headerOverrideEnabled,
+    @Default('') String headerOverrideUserAgent,
+    @Default('') String headerOverrideHwid,
+    @Default('') String headerOverrideDeviceOs,
+    @Default('') String headerOverrideVerOs,
+    @Default('') String headerOverrideDeviceModel,
+    @Default('') String headerOverrideExtraHeaders,
   }) = _AppSettingProps;
 
   factory AppSettingProps.fromJson(Map<String, Object?> json) =>
