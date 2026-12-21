@@ -29,7 +29,7 @@ FlClashX-unbound adds full configurable subscription request header overrides an
   - **Reset all** clears all override fields and disables overrides.
 - **Localization**: Added English and Russian UI strings (`arb/intl_en.arb`, `arb/intl_ru.arb`).
 - **Auto-updates**: Update repository constant redirected from `flclashx/FlClashX` to `seidk3k/FlClashX-unbound` (`lib/common/constant.dart`), preventing upstream updates from overwriting this fork.
-- **CI workflow**: Added `.github/workflows/build-unbound.yml` to test and build Windows x64 portable ZIP and Android `arm64-v8a` APK.
+- **CI workflow**: `.github/workflows/build-unbound.yml` runs code generation and focused tests on every trigger. Pushes to `main` build Windows amd64 ZIP and Android `arm64-v8a` APK; release tags and manual runs can build the broader platform matrix.
 
 ### Usage
 
@@ -60,11 +60,16 @@ FlClashX-unbound adds full configurable subscription request header overrides an
 
 #### GitHub Actions
 
-`.github/workflows/build-unbound.yml` runs on `workflow_dispatch`, pushes to `main`, and `v*-u[0-9]*` tags validated against `^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$`. Release tags use `v<base>-u<N>`: `-u1` is titled `<base> — unbound`, later revisions use `<base> — unbound (rN)`. Tagged releases require the four persistent `ANDROID_*` signing secrets.
-- `verify`: `flutter pub get`, `dart run intl_utils:generate`, `dart run build_runner build --delete-conflicting-outputs`, and `flutter test test/subscription_headers_test.dart`.
-- `build-android` (`ubuntu-latest`): builds the APK for CI artifacts with an ephemeral key on branch/manual runs; tagged release builds are blocked unless persistent signing secrets are present.
-- `build-windows` (`windows-latest`): builds `FlClashX-unbound-windows-amd64.zip`.
-- `release`: publishes both artifacts and `SHA256SUMS.txt` on valid `v<base>-u<N>` tags, only after persistent signing secrets are present.
+`.github/workflows/build-unbound.yml` runs on `workflow_dispatch`, pushes to `main`, and `v*-u[0-9]*` tags validated against `^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$`. Release tags use `v<base>-u<N>`: `-u1` is titled `<base> — unbound`, later revisions use `<base> — unbound (rN)`. Tagged releases require all four persistent Android signing secrets.
+
+| Trigger | Builds |
+| --- | --- |
+| Push to `main` | Android `arm64-v8a` APK and Windows amd64 portable ZIP |
+| Manual: `all` | Android split ABI + universal APKs; Linux amd64/arm64 (`.deb`, `.AppImage`, `.rpm`); macOS amd64/arm64 (`.dmg`); Windows amd64/arm64 (setup `.exe` + ZIP) |
+| Manual: `android` / `desktop` | Selected platform group |
+| Valid release tag | Full matrix above, then release assets + `SHA256SUMS.txt`; publication requires persistent Android signing secrets |
+
+macOS packages are unsigned. ARM64 Linux/Windows use upstream-compatible Flutter master; those runner/toolchain jobs may depend on hosted runner availability. Main-branch Android artifacts use a temporary signing key and are not release-signature compatible.
 
 #### Local build
 
@@ -116,7 +121,7 @@ FlClashX-unbound добавляет настраиваемую подмену HT
   - **Сбросить всё** — очищает все поля и выключает подмену.
 - **Локализация**: добавлены строки интерфейса на русском и английском (`arb/intl_ru.arb`, `arb/intl_en.arb`).
 - **Автообновления**: проверка обновлений перенаправлена с `flclashx/FlClashX` на `seidk3k/FlClashX-unbound` (`lib/common/constant.dart`), чтобы апдейтер оригинала не перезаписал модифицированную сборку.
-- **CI workflow**: добавлен `.github/workflows/build-unbound.yml` для проверки, тестов и сборки Windows x64 portable ZIP и Android `arm64-v8a` APK.
+- **CI workflow**: `.github/workflows/build-unbound.yml` запускает генерацию кода и целевые тесты. Push в `main` собирает Windows amd64 ZIP и Android `arm64-v8a` APK; релизные теги и ручной запуск поддерживают расширенную матрицу платформ.
 
 ### Использование
 
@@ -147,11 +152,16 @@ FlClashX-unbound добавляет настраиваемую подмену HT
 
 #### GitHub Actions
 
-`.github/workflows/build-unbound.yml` запускается вручную (`workflow_dispatch`), по `push` в `main` и по тегам `v*-u[0-9]*`, которые проверяются по шаблону `^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$`. Формат тегов — `v<base>-u<N>`: `-u1` получает заголовок `<base> — unbound`, следующие ревизии — `<base> — unbound (rN)`. Для релизных тегов обязательны четыре постоянных секрета `ANDROID_*`.
-- `verify`: `flutter pub get`, `dart run intl_utils:generate`, `dart run build_runner build --delete-conflicting-outputs` и `flutter test test/subscription_headers_test.dart`.
-- `build-android` (`ubuntu-latest`): для CI-артефактов использует временный ключ при запуске по ветке/вручную; публикация по тегу заблокирована без постоянных секретов подписи.
-- `build-windows` (`windows-latest`): собирает `FlClashX-unbound-windows-amd64.zip`.
-- `release`: при пуше валидного тега `v<base>-u<N>` публикует оба артефакта и `SHA256SUMS.txt` в GitHub Releases.
+`.github/workflows/build-unbound.yml` запускается вручную (`workflow_dispatch`), по `push` в `main` и по тегам `v*-u[0-9]*`, которые проверяются по шаблону `^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$`. Формат тегов — `v<base>-u<N>`: `-u1` получает заголовок `<base> — unbound`, следующие ревизии — `<base> — unbound (rN)`. Для релизных тегов обязательны все четыре постоянных секрета Android-подписи.
+
+| Запуск | Сборки |
+| --- | --- |
+| Push в `main` | Android `arm64-v8a` APK и Windows amd64 portable ZIP |
+| Вручную: `all` | Android split ABI + universal APK; Linux amd64/arm64 (`.deb`, `.AppImage`, `.rpm`); macOS amd64/arm64 (`.dmg`); Windows amd64/arm64 (setup `.exe` + ZIP) |
+| Вручную: `android` / `desktop` | Выбранная группа платформ |
+| Валидный релизный тег | Полная матрица выше, затем артефакты релиза и `SHA256SUMS.txt`; публикация требует постоянные секреты Android-подписи |
+
+Пакеты macOS не подписываются. Для Linux/Windows ARM64 используются совместимые с upstream сборки Flutter master; доступность этих runner/toolchain задач зависит от hosted runners. Android-артефакты `main` подписываются временным ключом и не совместимы по подписи с релизами.
 
 #### Локальная сборка
 
