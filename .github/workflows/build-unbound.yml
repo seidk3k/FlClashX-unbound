@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*-unbound', 'v*-unbound.*']
 
 permissions:
   contents: write
@@ -30,8 +30,25 @@ jobs:
           dart run build_runner build --delete-conflicting-outputs
       - run: flutter test test/subscription_headers_test.dart
 
+  signing-check:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require persistent Android signing secrets for releases
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" || {
+            echo 'Tagged releases require all four Android signing secrets.' >&2
+            exit 1
+          }
+
   build-android:
-    needs: verify
+    needs: [verify, signing-check]
+    if: always() && needs.verify.result == 'success' && (needs.signing-check.result == 'success' || needs.signing-check.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -53,10 +70,22 @@ jobs:
           flutter pub get
           dart run intl_utils:generate
           dart run build_runner build --delete-conflicting-outputs
-      - name: Create Android signing key
+      - name: Configure persistent signing key
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE" | base64 --decode > android/app/keystore.jks
+          printf 'keyAlias=%s\nstorePassword=%s\nkeyPassword=%s\n' "$KEY_ALIAS" "$STORE_PASSWORD" "$KEY_PASSWORD" >> android/local.properties
+      - name: Configure temporary signing key for CI artifacts
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         shell: bash
         run: |
-          keytool -genkeypair -noprompt -keystore android/app/keystore.jks -storepass unbound-temp -alias unbound -keypass unbound-temp -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=FlClashX Unbound, OU=CI, O=FlClashX, L=Local, S=Local, C=US'
+          keytool -genkeypair -noprompt -keystore android/app/keystore.jks -storepass unbound-temp -alias unbound -keypass unbound-temp -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=FlClashX Unbound CI, OU=CI, O=FlClashX, L=Local, S=Local, C=US'
           printf 'keyAlias=unbound\nstorePassword=unbound-temp\nkeyPassword=unbound-temp\n' >> android/local.properties
       - name: Build Android arm64-v8a
         env:
@@ -104,14 +133,33 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/') && contains(github.ref_name, '-unbound')
     needs: [build-android, build-windows]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
+      - name: Create release notes from changelog
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v tag="$TAG" '
+            /^## / {
+              if (found) exit
+              if (index($0, tag) || index($0, "FlClashX-unbound")) found=1
+            }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || { echo "No matching release section in CHANGELOG.md" >&2; exit 1; }
+      - name: Create checksums
+        run: cd dist && sha256sum FlClashX-unbound-* > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v3
         with:
+          name: FlClashX-unbound ${{ github.ref_name }}
+          body_path: release-notes.md
+          prerelease: false
           files: dist/*

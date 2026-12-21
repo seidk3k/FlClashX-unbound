@@ -1,6 +1,6 @@
 # FlClashX-unbound
 
-[English](#english) · [Русский](#русский) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
+[![Build Unbound](https://github.com/seidk3k/FlClashX-unbound/actions/workflows/build-unbound.yml/badge.svg?branch=main)](https://github.com/seidk3k/FlClashX-unbound/actions/workflows/build-unbound.yml) · [Releases](https://github.com/seidk3k/FlClashX-unbound/releases) · [Issues](https://github.com/seidk3k/FlClashX-unbound/issues) · [English](#english) · [Русский](#русский) · [Changelog](CHANGELOG.md) · [Upstream README](README.upstream.md)
 
 Fork of [flclashx/FlClashX](https://github.com/flclashx/FlClashX) (based on [FlClash](https://github.com/chen08209/FlClash) and [Mihomo](https://github.com/MetaCubeX/mihomo)) maintained at [seidk3k/FlClashX-unbound](https://github.com/seidk3k/FlClashX-unbound).
 
@@ -60,11 +60,11 @@ FlClashX-unbound adds full configurable subscription request header overrides an
 
 #### GitHub Actions
 
-`.github/workflows/build-unbound.yml` runs on `workflow_dispatch`, pushes to `main`, and tags `v*`:
+`.github/workflows/build-unbound.yml` runs on `workflow_dispatch`, pushes to `main`, and tags `v*-unbound` / `v*-unbound.*`:
 - `verify`: `flutter pub get`, `dart run intl_utils:generate`, `dart run build_runner build --delete-conflicting-outputs`, and `flutter test test/subscription_headers_test.dart`.
-- `build-android` (`ubuntu-latest`): builds `FlClashX-unbound-android-arm64-v8a.apk` (generates a temporary CI keystore when no signing key is present).
+- `build-android` (`ubuntu-latest`): builds `FlClashX-unbound-android-arm64-v8a.apk`; branch/manual CI runs use an ephemeral key, while tagged releases require the four persistent `ANDROID_*` signing secrets.
 - `build-windows` (`windows-latest`): builds `FlClashX-unbound-windows-amd64.zip`.
-- `release`: publishes both artifacts to GitHub Releases on `v*` tags.
+- `release`: publishes both artifacts and `SHA256SUMS.txt` on `v*-unbound` / `v*-unbound.*` tags, only after persistent signing secrets are present.
 
 #### Local build
 
@@ -85,7 +85,7 @@ dart setup.dart windows --arch amd64 --targets zip --env stable -v
 
 ### Android APK signing note
 
-APKs built by this fork (locally or in CI) are signed with a different certificate than upstream `flclashx/FlClashX`. Android will refuse an in-place upgrade over the upstream app; uninstall upstream first (back up your profiles if needed) before installing `FlClashX-unbound-android-arm64-v8a.apk`.
+APKs built by this fork are signed with a different certificate than upstream `flclashx/FlClashX`. Android will refuse an in-place upgrade over the upstream app; uninstall upstream first (back up your profiles if needed). CI artifacts from branch/manual runs use a temporary key and are not upgrade-compatible with later builds. Tagged releases use the persistent keystore configured by repository secrets.
 
 ### Credits & License
 

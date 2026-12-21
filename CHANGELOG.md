@@ -17,7 +17,7 @@ Fork of [flclashx/FlClashX](https://github.com/flclashx/FlClashX) (base: `v0.5.1
 
 **Build & CI**
 
-- **GitHub Actions** — Added `.github/workflows/build-unbound.yml` with `verify` (`flutter pub get`, `intl_utils:generate`, `build_runner`, `flutter test test/subscription_headers_test.dart`), `build-android` (`arm64-v8a` APK with temporary CI keystore if absent), `build-windows` (`amd64` portable ZIP), and tag-triggered GitHub Release job.
+- **GitHub Actions** — Added `.github/workflows/build-unbound.yml`: `verify` (`flutter pub get`, `intl_utils:generate`, `build_runner`, `flutter test test/subscription_headers_test.dart`), `build-android` (`arm64-v8a` APK; temporary key for CI artifacts, persistent signing secrets required for tagged releases), `build-windows` (`amd64` portable ZIP), and `v*-unbound` / `v*-unbound.*` release publication with `SHA256SUMS.txt`.
 - **Android signing config** — Updated `android/app/build.gradle.kts` to read optional `storeFile` from `android/local.properties` (falling back to `android/app/keystore.jks`) and added `*.jks` and `/android/local.properties` to `.gitignore`.
 - **Android cross-build on Windows** — Updated `plugins/rust_api/hook/build.dart` to fall back to `LIBCLANG_PATH` and pass Clang `-resource-dir` via `BINDGEN_EXTRA_CLANG_ARGS` when the NDK omits `libclang` (Windows host builds). Existing Linux/macOS NDK lookup is unchanged.
 - **Fixes** — Restored `fullSettingsUnlocked`, removed duplicate `cancel` key, and removed trailing JSON commas in `arb/intl_en.arb` / `arb/intl_ru.arb`.
@@ -35,7 +35,7 @@ Fork of [flclashx/FlClashX](https://github.com/flclashx/FlClashX) (base: `v0.5.1
 
 **Сборка и CI**
 
-- **GitHub Actions** — Добавлен `.github/workflows/build-unbound.yml`: `verify` (`flutter pub get`, `intl_utils:generate`, `build_runner`, `flutter test test/subscription_headers_test.dart`), `build-android` (`arm64-v8a` APK с временным CI keystore при отсутствии секретов), `build-windows` (`amd64` portable ZIP) и джоба публикации GitHub Release по тегам `v*`.
+- **GitHub Actions** — Добавлен `.github/workflows/build-unbound.yml`: `verify` (`flutter pub get`, `intl_utils:generate`, `build_runner`, `flutter test test/subscription_headers_test.dart`), `build-android` (APK `arm64-v8a`; временный ключ для CI-артефактов, для релизных тегов обязательны постоянные signing secrets), `build-windows` (portable ZIP `amd64`) и публикация релизов по тегам `v*-unbound` / `v*-unbound.*` с `SHA256SUMS.txt`.
 - **Подпись Android** — В `android/app/build.gradle.kts` добавлена поддержка `storeFile` из `android/local.properties` (с fallback на `android/app/keystore.jks`); в `.gitignore` добавлены `*.jks` и `/android/local.properties`.
 - **Сборка Android на Windows** — В `plugins/rust_api/hook/build.dart` добавлен fallback на `LIBCLANG_PATH` с передачей `-resource-dir` в `BINDGEN_EXTRA_CLANG_ARGS`, если в NDK отсутствует `libclang` (сборка на Windows). Поведение на Linux/macOS не изменено.
 - **Исправления** — В `arb/intl_en.arb` и `arb/intl_ru.arb` восстановлен ключ `fullSettingsUnlocked`, удалён дубликат `cancel` и лишние запятые в конце JSON.
