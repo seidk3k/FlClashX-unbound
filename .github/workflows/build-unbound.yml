@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags: ['v*-unbound', 'v*-unbound.*']
+    tags: ['v*-u[0-9]*']
 
 permissions:
   contents: write
@@ -19,6 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Validate unbound release tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$ ]]; then
+            echo "Unsupported release tag: $TAG" >&2
+            exit 1
+          fi
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -133,7 +143,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/') && contains(github.ref_name, '-unbound')
+    if: startsWith(github.ref, 'refs/tags/') && contains(github.ref_name, '-u')
     needs: [build-android, build-windows]
     runs-on: ubuntu-latest
     steps:
@@ -142,24 +152,39 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Create release notes from changelog
+      - name: Derive release title
+        id: release
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$ ]]; then
+            echo "Unsupported release tag: $TAG" >&2
+            exit 1
+          fi
+          base="${TAG%-u*}"
+          revision="${TAG##*-u}"
+          if [[ "$revision" == "1" ]]; then
+            title="${base#v} — unbound"
+          else
+            title="${base#v} — unbound (r${revision})"
+          fi
+          printf 'title=%s\n' "$title" >> "$GITHUB_OUTPUT"
+      - name: Extract release notes from changelog
         shell: bash
         env:
           TAG: ${{ github.ref_name }}
         run: |
           awk -v tag="$TAG" '
-            /^## / {
-              if (found) exit
-              if (index($0, tag) || index($0, "FlClashX-unbound")) found=1
-            }
+            /^## / { if (found) exit; if (index($0, tag)) found=1 }
             found { print }
-          ' CHANGELOG.md > release-notes.md
-          test -s release-notes.md || { echo "No matching release section in CHANGELOG.md" >&2; exit 1; }
+          ' CHANGELOG.md | sed '1{/^## /d;}' > release-notes.md
+          test -s release-notes.md || { echo "No matching changelog section for $TAG" >&2; exit 1; }
       - name: Create checksums
         run: cd dist && sha256sum FlClashX-unbound-* > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v3
         with:
-          name: FlClashX-unbound ${{ github.ref_name }}
+          name: ${{ steps.release.outputs.title }}
           body_path: release-notes.md
           prerelease: false
           files: dist/*

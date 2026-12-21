@@ -60,11 +60,11 @@ FlClashX-unbound adds full configurable subscription request header overrides an
 
 #### GitHub Actions
 
-`.github/workflows/build-unbound.yml` runs on `workflow_dispatch`, pushes to `main`, and tags `v*-unbound` / `v*-unbound.*`:
+`.github/workflows/build-unbound.yml` runs on `workflow_dispatch`, pushes to `main`, and `v*-u[0-9]*` tags validated against `^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$`. Release tags use `v<base>-u<N>`: `-u1` is titled `<base> — unbound`, later revisions use `<base> — unbound (rN)`. Tagged releases require the four persistent `ANDROID_*` signing secrets.
 - `verify`: `flutter pub get`, `dart run intl_utils:generate`, `dart run build_runner build --delete-conflicting-outputs`, and `flutter test test/subscription_headers_test.dart`.
-- `build-android` (`ubuntu-latest`): builds `FlClashX-unbound-android-arm64-v8a.apk`; branch/manual CI runs use an ephemeral key, while tagged releases require the four persistent `ANDROID_*` signing secrets.
+- `build-android` (`ubuntu-latest`): builds the APK for CI artifacts with an ephemeral key on branch/manual runs; tagged release builds are blocked unless persistent signing secrets are present.
 - `build-windows` (`windows-latest`): builds `FlClashX-unbound-windows-amd64.zip`.
-- `release`: publishes both artifacts and `SHA256SUMS.txt` on `v*-unbound` / `v*-unbound.*` tags, only after persistent signing secrets are present.
+- `release`: publishes both artifacts and `SHA256SUMS.txt` on valid `v<base>-u<N>` tags, only after persistent signing secrets are present.
 
 #### Local build
 
@@ -147,11 +147,11 @@ FlClashX-unbound добавляет настраиваемую подмену HT
 
 #### GitHub Actions
 
-`.github/workflows/build-unbound.yml` запускается вручную (`workflow_dispatch`), по `push` в `main` и по тегам `v*`:
+`.github/workflows/build-unbound.yml` запускается вручную (`workflow_dispatch`), по `push` в `main` и по тегам `v*-u[0-9]*`, которые проверяются по шаблону `^v[0-9]+(\.[0-9]+){2,3}-u[0-9]+$`. Формат тегов — `v<base>-u<N>`: `-u1` получает заголовок `<base> — unbound`, следующие ревизии — `<base> — unbound (rN)`. Для релизных тегов обязательны четыре постоянных секрета `ANDROID_*`.
 - `verify`: `flutter pub get`, `dart run intl_utils:generate`, `dart run build_runner build --delete-conflicting-outputs` и `flutter test test/subscription_headers_test.dart`.
-- `build-android` (`ubuntu-latest`): собирает `FlClashX-unbound-android-arm64-v8a.apk` (при отсутствии ключа подписи создаёт временный self-signed keystore на раннере).
+- `build-android` (`ubuntu-latest`): для CI-артефактов использует временный ключ при запуске по ветке/вручную; публикация по тегу заблокирована без постоянных секретов подписи.
 - `build-windows` (`windows-latest`): собирает `FlClashX-unbound-windows-amd64.zip`.
-- `release`: при пуше тега `v*` публикует оба артефакта в GitHub Releases.
+- `release`: при пуше валидного тега `v<base>-u<N>` публикует оба артефакта и `SHA256SUMS.txt` в GitHub Releases.
 
 #### Локальная сборка
 
