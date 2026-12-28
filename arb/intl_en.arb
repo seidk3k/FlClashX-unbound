@@ -1048,5 +1048,9 @@
   "subscriptionHeaderOverrides": "Header overrides",
   "enableHeaderOverrides": "Enable header overrides",
   "importHeaderBatch": "Import batch",
-  "resetHeaderOverrides": "Reset all"
+  "resetHeaderOverrides": "Reset all",
+  "exportVless": "Export VLESS",
+  "exportVlessSuccess": "Saved {count} VLESS links to Downloads/{fileName}",
+  "exportVlessEmpty": "No VLESS nodes in this profile",
+  "exportVlessFailed": "VLESS export failed: {error}"
 }

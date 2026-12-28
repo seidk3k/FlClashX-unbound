@@ -1048,5 +1048,9 @@
   "subscriptionHeaderOverrides": "Подмена заголовков",
   "enableHeaderOverrides": "Включить подмену заголовков",
   "importHeaderBatch": "Импорт пачкой",
-  "resetHeaderOverrides": "Сбросить всё"
+  "resetHeaderOverrides": "Сбросить всё",
+  "exportVless": "Экспорт VLESS",
+  "exportVlessSuccess": "Сохранено {count} VLESS-ссылок в Загрузки/{fileName}",
+  "exportVlessEmpty": "В профиле нет VLESS-узлов",
+  "exportVlessFailed": "Ошибка экспорта VLESS: {error}"
 }

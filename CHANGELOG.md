@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.5.13-u1 — unbound
+
+Updated base to [`v0.5.13`](https://github.com/flclashx/FlClashX/releases/tag/v0.5.13) (Mihomo `v1.19.36`).
+
+### English
+
+**Features**
+
+- **Base update** — Merged upstream `flclashx/FlClashX` `v0.5.13` (`190b3ac7`): Mihomo core `v1.19.36` (Naive protocol, sudoku v2, Tailscale tags, Linux dual-stack process rules, trojan WS host fix), global added rules for script profiles, and macOS panel backdrop fix.
+- **VLESS export** — Added `Export VLESS` in the `⋮` menu on every profile card (`lib/views/profiles/profiles.dart`), implemented in `lib/common/vless_exporter.dart`. Extracts valid `vless://` nodes from profile `proxies:`, local `proxy-providers` YAML caches, and deduplicated raw links. Checks `reality-opts` (non-empty `public-key`) before `tls: true`, supports `tcp` (`http-opts`), `ws`, `grpc`, `h2`, `httpupgrade`, and `xhttp`/`splithttp`, preserves `encryption`/`flow`/`packetEncoding`, wraps IPv6 hosts, and encodes spaces as `%20`. Saves UTF-8 `<ProviderName>.txt` (`<Name>\n\nvless://...`) to Downloads (direct write on Windows/Desktop; `MediaStore.Downloads` `MethodChannel` in `MainActivity.kt` on Android API 29+ with `IS_PENDING` and `SecurityException` fallback).
+- **Localization & tests** — Added EN/RU strings for VLESS export in `arb/intl_en.arb` / `arb/intl_ru.arb` and unit tests in `test/vless_export_test.dart`.
+
+### Русский
+
+**Новые возможности**
+
+- **Обновление базы** — Смержен апстрим `flclashx/FlClashX` `v0.5.13` (`190b3ac7`): ядро Mihomo `v1.19.36` (протокол Naive, sudoku v2, теги Tailscale, правила процессов для dual-stack IPv4 на Linux, фикс host для trojan WS), глобальные добавленные правила для профилей со скриптами и фикс фона панели на macOS.
+- **Экспорт VLESS** — Добавлен пункт `Экспорт VLESS` в меню `⋮` на каждой карточке профиля (`lib/views/profiles/profiles.dart`), реализован в `lib/common/vless_exporter.dart`. Извлекает валидные `vless://` узлы из `proxies:`, локального кэша `proxy-providers` и сырых ссылок без дубликатов. Проверяет `reality-opts` (с непустым `public-key`) раньше `tls: true`, поддерживает `tcp` (`http-opts`), `ws`, `grpc`, `h2`, `httpupgrade`, `xhttp`/`splithttp`, сохраняет `encryption`/`flow`/`packetEncoding`, оборачивает IPv6 и кодирует пробелы как `%20`. Сохраняет UTF-8 `<ProviderName>.txt` (`<Name>\n\nvless://...`) в «Загрузки» (прямая запись на Windows/Desktop; `MediaStore.Downloads` через `MethodChannel` в `MainActivity.kt` на Android API 29+ с `IS_PENDING` и обработкой `SecurityException`).
+- **Локализация и тесты** — Добавлены строки EN/RU в `arb/intl_en.arb` / `arb/intl_ru.arb` и юнит-тесты в `test/vless_export_test.dart`.
+
+---
+
 ## v0.5.12-u1 — unbound
 
 Fork of [flclashx/FlClashX](https://github.com/flclashx/FlClashX) (base: `v0.5.12`).
@@ -41,6 +63,16 @@ Fork of [flclashx/FlClashX](https://github.com/flclashx/FlClashX) (base: `v0.5.1
 - **Исправления** — В `arb/intl_en.arb` и `arb/intl_ru.arb` восстановлен ключ `fullSettingsUnlocked`, удалён дубликат `cancel` и лишние запятые в конце JSON.
 
 ---
+## v0.5.13 (2026-12-26)
+
+**Features**
+
+- **core** mihomo v1.19.36: the Naive protocol, sudoku v2, tags for Tailscale, process rules that catch IPv4 traffic from dual-stack apps on Linux, and trojan WebSocket links that keep their host (c3e15f7)
+- **profiles** The global added rules also work on a profile that uses a script (4e7821c)
+
+**Bug Fixes**
+
+- **theme** The background picture a panel sends shows on macOS again when the system does not report the window's screen (69c9bfe)
 
 ## v0.5.12 (2026-12-12)
 

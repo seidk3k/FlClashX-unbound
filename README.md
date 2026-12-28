@@ -14,6 +14,7 @@ FlClashX-unbound adds full configurable subscription request header overrides an
 
 ### Key differences from upstream FlClashX
 
+- **Base**: [`flclashx/FlClashX` v0.5.13](https://github.com/flclashx/FlClashX/releases/tag/v0.5.13) (Mihomo `v1.19.36`).
 - **Subscription header overrides** (`Settings → Subscription headers / HWID`):
   - Global toggle (`headerOverrideEnabled`, default `false`).
   - Individual override fields for `User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os`, and `x-device-model`.
@@ -27,6 +28,10 @@ FlClashX-unbound adds full configurable subscription request header overrides an
   - **Fill fields with defaults** populates the five standard override fields with the device's native values.
   - **Import batch** parses a pasted `Header: Value` block into the five standard fields and routes all other headers into extra headers.
   - **Reset all** clears all override fields and disables overrides.
+- **VLESS export** (`Profiles → ⋮ → Export VLESS`):
+  - Exports all valid `vless://` nodes from the selected profile's `proxies:`, resolved local `proxy-providers` cache YAML files, and raw `vless://` entries (deduplicated).
+  - Enforces Reality priority (`reality-opts` with non-empty `public-key` before `tls: true`), supports `tcp` (`http-opts`), `ws`, `grpc`, `h2`, `httpupgrade`, and `xhttp`/`splithttp`, preserves `encryption`, `flow`, `packetEncoding`, IPv6 brackets, and encodes spaces as `%20`.
+  - Output format: `<Name>\n\nvless://...\n\n...` (UTF-8 without BOM), saved as `<ProviderName>.txt` to Downloads (Windows/Desktop direct overwrite; Android Scoped Storage via `MediaStore.Downloads` without `MANAGE_EXTERNAL_STORAGE`).
 - **Localization**: Added English and Russian UI strings (`arb/intl_en.arb`, `arb/intl_ru.arb`).
 - **Auto-updates**: Update repository constant redirected from `flclashx/FlClashX` to `seidk3k/FlClashX-unbound` (`lib/common/constant.dart`), preventing upstream updates from overwriting this fork.
 - **CI workflow**: `.github/workflows/build-unbound.yml` runs code generation and focused tests on every trigger. Pushes to `main` build Windows amd64 ZIP and Android `arm64-v8a` APK; release tags and manual runs can build the broader platform matrix.
@@ -106,6 +111,7 @@ FlClashX-unbound добавляет настраиваемую подмену HT
 
 ### Ключевые отличия от оригинала FlClashX
 
+- **База**: [`flclashx/FlClashX` v0.5.13](https://github.com/flclashx/FlClashX/releases/tag/v0.5.13) (Mihomo `v1.19.36`).
 - **Подмена заголовков подписки** (`Настройки → Подмена заголовков / HWID`):
   - Общий переключатель (`headerOverrideEnabled`, по умолчанию `false`).
   - Отдельные поля для `User-Agent`, `x-hwid`, `x-device-os`, `x-ver-os` и `x-device-model`.
@@ -119,6 +125,10 @@ FlClashX-unbound добавляет настраиваемую подмену HT
   - **Заполнить поля дефолтами** — подставляет родные значения в 5 стандартных полей.
   - **Импорт пачкой** — разбирает вставленный текст формата `Header: Value`: 5 стандартных заголовков раскладываются по своим полям, остальные попадают в дополнительные.
   - **Сбросить всё** — очищает все поля и выключает подмену.
+- **Экспорт VLESS** (`Профили → ⋮ → Экспорт VLESS`):
+  - Экспортирует все валидные `vless://` узлы из `proxies:` выбранного профиля, локальных закэшированных `proxy-providers` и сырых `vless://` строк (без дубликатов).
+  - Проверяет `reality-opts` (с непустым `public-key`) раньше `tls: true`, поддерживает `tcp` (`http-opts`), `ws`, `grpc`, `h2`, `httpupgrade` и `xhttp`/`splithttp`, сохраняет `encryption`, `flow`, `packetEncoding`, скобки для IPv6 и кодирует пробелы как `%20`.
+  - Формат: `<Name>\n\nvless://...\n\n...` (UTF-8 без BOM), сохранение в `<ProviderName>.txt` в «Загрузки» (Windows/Desktop — прямая перезапись; Android — Scoped Storage через `MediaStore.Downloads` без `MANAGE_EXTERNAL_STORAGE`).
 - **Локализация**: добавлены строки интерфейса на русском и английском (`arb/intl_ru.arb`, `arb/intl_en.arb`).
 - **Автообновления**: проверка обновлений перенаправлена с `flclashx/FlClashX` на `seidk3k/FlClashX-unbound` (`lib/common/constant.dart`), чтобы апдейтер оригинала не перезаписал модифицированную сборку.
 - **CI workflow**: `.github/workflows/build-unbound.yml` запускает генерацию кода и целевые тесты. Push в `main` собирает Windows amd64 ZIP и Android `arm64-v8a` APK; релизные теги и ручной запуск поддерживают расширенную матрицу платформ.

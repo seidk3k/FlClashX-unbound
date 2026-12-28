@@ -386,6 +386,33 @@ class ProfileItem extends ConsumerWidget {
     }
   }
 
+  Future<void> _handleExportVless(BuildContext context) async {
+    final appLocalizations = context.appLocalizations;
+    try {
+      final result = await exportProfileVless(profile);
+      if (!context.mounted) return;
+      if (result.count == 0) {
+        context.showNotifier(
+          appLocalizations.exportVlessEmpty,
+          level: MessageLevel.info,
+        );
+        return;
+      }
+      context.showNotifier(
+        appLocalizations.exportVlessSuccess(result.count, result.fileName),
+        level: MessageLevel.success,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      context.showNotifier(
+        appLocalizations.exportVlessFailed(
+          userFacingErrorMessage(e, appLocalizations),
+        ),
+        level: MessageLevel.error,
+      );
+    }
+  }
+
   void _handlePushGenProfilePage(BuildContext context, int id) {
     BaseNavigator.push(context, ExtendView(profileId: id));
   }
@@ -495,6 +522,13 @@ class ProfileItem extends ConsumerWidget {
               ),
           ],
         ),
+      CommonPopupMenuItem(
+        glyph: AppGlyphs.export,
+        label: appLocalizations.exportVless,
+        onPressed: () {
+          _handleExportVless(context);
+        },
+      ),
       CommonPopupMenuItem(
         danger: true,
         glyph: AppGlyphs.delete,

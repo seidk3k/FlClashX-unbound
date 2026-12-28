@@ -8865,6 +8865,46 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Export VLESS`
+  String get exportVless {
+    return Intl.message(
+      'Export VLESS',
+      name: 'exportVless',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saved {count} VLESS links to Downloads/{fileName}`
+  String exportVlessSuccess(Object count, Object fileName) {
+    return Intl.message(
+      'Saved $count VLESS links to Downloads/$fileName',
+      name: 'exportVlessSuccess',
+      desc: '',
+      args: [count, fileName],
+    );
+  }
+
+  /// `No VLESS nodes in this profile`
+  String get exportVlessEmpty {
+    return Intl.message(
+      'No VLESS nodes in this profile',
+      name: 'exportVlessEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `VLESS export failed: {error}`
+  String exportVlessFailed(Object error) {
+    return Intl.message(
+      'VLESS export failed: $error',
+      name: 'exportVlessFailed',
+      desc: '',
+      args: [error],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {
